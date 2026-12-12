@@ -47,4 +47,8 @@ class User extends Authenticatable
         $nombre = urlencode($this->name);
         return "https://ui-avatars.com/api/?name={$nombre}&background=0D8ABC&color=fff&bold=true";
     }
+
+    public function empleado() {
+        return $this->hasOne(Empleado::class);
+    }
 }

@@ -3,6 +3,13 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CargoController;
+use App\Http\Controllers\DepartamentoController;
+use App\Http\Controllers\SucursalController;
+use App\Http\Controllers\EmpleadoController;
+use App\Http\Controllers\AsistenciaController;
+use App\Http\Controllers\PermisoController;
+use App\Http\Controllers\PlanillaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -33,6 +40,56 @@ Route::middleware('auth')->group(function () {
             ->names('roles')
             ->except(['show'])
             ->middleware('permission:roles.ver|roles.crear|roles.editar|roles.eliminar');
+
+        // Estructura Organizacional (Sucursales, Departamentos, Cargos)
+        Route::middleware('permission:empresa.ver|empresa.gestionar')->group(function () {
+            Route::resource('sucursales', SucursalController::class)
+                ->parameters(['sucursales' => 'sucursal'])
+                ->except(['create', 'show', 'edit']);
+
+            Route::resource('departamentos', DepartamentoController::class)
+                ->except(['create', 'show', 'edit']);
+
+            Route::resource('cargos', CargoController::class)
+                ->except(['create', 'show', 'edit']);
+
+            // Expediente de Empleados
+            Route::resource('empleados', EmpleadoController::class)
+                ->middleware('permission:empleados.ver|empleados.crear|empleados.editar|empleados.eliminar');
+
+            // Control de Asistencia
+            Route::get('asistencias', [AsistenciaController::class, 'index'])->name('asistencias.index');
+            Route::post('asistencias/marcar', [AsistenciaController::class, 'marcarHoy'])->name('asistencias.marcar');
+            Route::post('asistencias', [AsistenciaController::class, 'store'])->name('asistencias.store');
+            Route::delete('asistencias/{asistencia}', [AsistenciaController::class, 'destroy'])->name('asistencias.destroy');
+
+            // Vacaciones y Permisos
+            Route::get('permisos', [PermisoController::class, 'index'])->name('permisos.index');
+            Route::post('permisos', [PermisoController::class, 'store'])->name('permisos.store');
+            Route::patch('permisos/{permiso}/resolver', [PermisoController::class, 'resolver'])
+                ->name('permisos.resolver')
+                ->middleware('permission:asistencia.aprobar_permisos');
+            Route::delete('permisos/{permiso}', [PermisoController::class, 'destroy'])->name('permisos.destroy');
+
+            // Planillas de Sueldos y Boletas de Pago
+            Route::get('planillas', [PlanillaController::class, 'index'])->name('planillas.index');
+            Route::post('planillas', [PlanillaController::class, 'store'])
+                ->name('planillas.store')
+                ->middleware('permission:planillas.generar');
+            Route::get('planillas/{planilla}', [PlanillaController::class, 'show'])
+                ->name('planillas.show')
+                ->middleware('permission:planillas.ver');
+            Route::patch('planillas/detalle/{detalle}', [PlanillaController::class, 'actualizarDetalle'])
+                ->name('planillas.detalle.update')
+                ->middleware('permission:planillas.generar');
+            Route::patch('planillas/{planilla}/aprobar', [PlanillaController::class, 'aprobar'])
+                ->name('planillas.aprobar')
+                ->middleware('permission:planillas.aprobar');
+            Route::get('boletas/{detalle}', [PlanillaController::class, 'boleta'])->name('planillas.boleta');
+            Route::delete('planillas/{planilla}', [PlanillaController::class, 'destroy'])
+                ->name('planillas.destroy')
+                ->middleware('permission:planillas.generar');
+        });
     });
 });
 

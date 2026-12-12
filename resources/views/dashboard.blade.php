@@ -47,7 +47,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Personal Activo</p>
-                    <h3 class="text-2xl font-bold text-white mt-1">0</h3>
+                    <h3 class="text-2xl font-bold text-white mt-1">{{ \App\Models\Empleado::where('estado', 'Activo')->count() }}</h3>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-id-badge"></i>
@@ -63,7 +63,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Permisos / Vacaciones</p>
-                    <h3 class="text-2xl font-bold text-white mt-1">0</h3>
+                    <h3 class="text-2xl font-bold text-white mt-1">{{ \App\Models\Permiso::where('estado', 'Pendiente')->count() }}</h3>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">
                     <i class="fa-solid fa-calendar-day"></i>

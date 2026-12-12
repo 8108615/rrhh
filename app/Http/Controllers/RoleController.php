@@ -9,10 +9,20 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $roles = Role::withCount(['permissions', 'users'])->orderBy('id')->get();
-        return view('admin.roles.index', compact('roles'));
+        $search = $request->input('search');
+        $perPage = $request->input('per_page', 10);
+
+        $roles = Role::withCount(['permissions', 'users'])
+            ->when($search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%");
+            })
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return view('admin.roles.index', compact('roles', 'search', 'perPage'));
     }
 
     public function create()

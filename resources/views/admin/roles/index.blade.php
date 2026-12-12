@@ -7,12 +7,33 @@
     </x-slot>
 
     <div class="bg-[#1e2538] border border-slate-700/60 rounded-xl shadow-xl overflow-hidden">
-        <div class="p-5 border-b border-slate-700/60 flex items-center justify-between">
-            <p class="text-sm text-slate-400">Administra los niveles de acceso y permisos por módulo.</p>
+        <!-- Barra de búsqueda y acciones -->
+        <div class="p-5 border-b border-slate-700/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <form method="GET" action="{{ route('roles.index') }}" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <select name="per_page" onchange="this.form.submit()"
+                        class="bg-[#151a28] border border-slate-700 rounded-lg text-xs text-slate-300 py-2 pl-3 pr-7 focus:border-indigo-500">
+                    @foreach([10, 25, 50] as $cant)
+                        <option value="{{ $cant }}" {{ $perPage == $cant ? 'selected' : '' }}>{{ $cant }} filas</option>
+                    @endforeach
+                </select>
+
+                <div class="relative flex-1 sm:w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" name="search" value="{{ $search }}"
+                           placeholder="Buscar rol..."
+                           class="w-full pl-9 pr-3 py-2 text-sm bg-[#151a28] border border-slate-700 rounded-lg text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+
+                @if($search)
+                    <a href="{{ route('roles.index') }}" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-xs" title="Limpiar">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                @endif
+            </form>
 
             @can('roles.crear')
                 <a href="{{ route('roles.create') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg shadow-lg shadow-indigo-600/25 transition-all">
+                   class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg shadow-lg shadow-indigo-600/25 transition-all">
                     <i class="fa-solid fa-plus"></i>
                     <span>Nuevo Rol</span>
                 </a>
@@ -30,7 +51,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-700/50 text-sm">
-                    @foreach($roles as $role)
+                    @forelse($roles as $role)
                         <tr class="hover:bg-slate-800/40 transition-colors">
                             <td class="py-3.5 px-5 font-semibold text-white">
                                 <span class="inline-flex items-center gap-2">
@@ -74,10 +95,20 @@
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="4" class="py-8 text-center text-slate-400">No se encontraron roles.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
+
+        @if($roles->hasPages())
+            <div class="p-4 border-t border-slate-700/60">
+                {{ $roles->links() }}
+            </div>
+        @endif
     </div>
 
     @push('scripts')
