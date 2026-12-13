@@ -7,114 +7,160 @@
     <style>
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; }
+            body { background: white !important; padding: 0 !important; }
+            .hoja-boleta { box-shadow: none !important; margin: 0 auto !important; }
         }
     </style>
 </head>
-<body class="bg-slate-200 py-8 px-4 font-sans text-slate-800">
+<body class="bg-slate-200 py-8 px-4 font-sans text-black">
 
-    <!-- Botón Imprimir -->
+    <!-- Barra de acciones (No se imprime) -->
     <div class="max-w-3xl mx-auto mb-4 flex justify-end gap-3 no-print">
-        <button onclick="window.print()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg shadow">
+        <button onclick="window.print()" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-lg shadow cursor-pointer">
             Imprimir / Guardar PDF
         </button>
     </div>
 
-    <!-- Boleta de Pago -->
-    <div class="max-w-3xl mx-auto bg-white border border-slate-300 shadow-lg p-8">
-        <!-- Encabezado Empresa -->
-        <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
+    <!-- Boleta Oficial THE GAME S.R.L. -->
+    <div class="hoja-boleta max-w-3xl mx-auto bg-white p-8 shadow-xl">
+
+        <!-- Cabecera con Logo a la izquierda y Título centrado -->
+        <div class="relative flex items-center justify-center mb-4 min-h-[70px]">
+            <div class="absolute left-0 top-0">
+                @if(file_exists(public_path('img/logo.png')))
+                    <img src="{{ asset('img/logo.png') }}" alt="THE GAME S.R.L." class="h-16 w-auto object-contain">
+                @else
+                    <div class="border-2 border-black px-3 py-1 font-extrabold text-sm">THE GAME</div>
+                @endif
+            </div>
+            <h1 class="text-lg font-extrabold uppercase tracking-wide underline decoration-2 underline-offset-4">
+                BOLETA DE PAGO
+            </h1>
+        </div>
+
+        <!-- Fila Empresa fuera del recuadro superior (tal como el modelo) -->
+        <div class="grid grid-cols-12 text-xs font-bold mb-1 px-1">
+            <div class="col-span-4 uppercase">EMPRESA:</div>
+            <div class="col-span-8 uppercase">THE GAME S.R.L.</div>
+        </div>
+
+        <!-- Cuadro Principal con Bordes Gruesos -->
+        <div class="border-2 border-black text-xs">
+
+            <!-- Sección 1: Datos del Trabajador -->
+            <div class="p-2.5 border-b-2 border-black space-y-1">
+                <div class="grid grid-cols-12">
+                    <div class="col-span-4 font-bold uppercase">NOMBRE:</div>
+                    <div class="col-span-8 font-semibold">{{ $detalle->empleado->nombre_completo }}</div>
+                </div>
+                <div class="grid grid-cols-12">
+                    <div class="col-span-4 font-bold uppercase">C.I.</div>
+                    <div class="col-span-8 font-semibold">{{ $detalle->empleado->ci }} {{ $detalle->empleado->expedido }}</div>
+                </div>
+                <div class="grid grid-cols-12">
+                    <div class="col-span-4 font-bold uppercase">CARGO:</div>
+                    <div class="col-span-8 font-semibold">{{ $detalle->empleado->cargo->nombre }}</div>
+                </div>
+                <div class="grid grid-cols-12">
+                    <div class="col-span-4 font-bold uppercase">SALARIO BASICO:</div>
+                    <div class="col-span-8 font-semibold">{{ number_format($detalle->empleado->haber_basico, 2, '.', ',') }}</div>
+                </div>
+                <div class="grid grid-cols-12">
+                    <div class="col-span-4 font-bold uppercase">PERIODO DE PAGO:</div>
+                    <div class="col-span-8 font-semibold lowercase">
+                        {{ strtolower(substr($detalle->planilla->nombre_mes, 0, 3)) }}-{{ substr($detalle->planilla->anio, -2) }}
+                    </div>
+                </div>
+                <div class="grid grid-cols-12">
+                    <div class="col-span-4 font-bold uppercase">DIAS TRABAJADOS:</div>
+                    <div class="col-span-8 font-semibold">{{ $detalle->dias_trabajados }}</div>
+                </div>
+            </div>
+
+            <!-- Sección 2: Ingresos vs Descuentos -->
+            <div class="grid grid-cols-2 border-b-2 border-black">
+                <!-- Columna Izquierda: INGRESOS -->
+                <div class="p-2.5 border-r-2 border-black flex flex-col justify-between min-h-[135px]">
+                    <div>
+                        <p class="font-bold uppercase text-center mb-2">INGRESOS</p>
+                        <div class="space-y-1">
+                            <div class="flex justify-between">
+                                <span class="font-bold uppercase">SUELDO:</span>
+                                <span class="font-mono">{{ number_format($detalle->haber_basico, 2, '.', ',') }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-bold uppercase">BONOS:</span>
+                                <span class="font-mono">{{ number_format($detalle->bono_antiguedad + $detalle->otros_bonos, 2, '.', ',') }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-bold uppercase">OTROS:</span>
+                                <span class="font-mono">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: DESCUENTOS -->
+                <div class="p-2.5 flex flex-col justify-between min-h-[135px]">
+                    <div>
+                        <p class="font-bold uppercase mb-2">DESCUENTOS</p>
+                        <div class="space-y-1">
+                            <div class="flex justify-between">
+                                <span class="font-bold uppercase">ANTICIPOS</span>
+                                <span class="font-mono">{{ number_format($detalle->otros_descuentos, 2, '.', ',') }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-bold uppercase">AFP / GESTORA:</span>
+                                <span class="font-mono">{{ number_format($detalle->aporte_gestora, 2, '.', ',') }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-bold uppercase">RC-IVA</span>
+                                <span class="font-mono">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 3: Fila Total Ganado vs Total Descuentos -->
+            <div class="grid grid-cols-2 border-b-2 border-black font-bold">
+                <div class="px-2.5 py-1.5 border-r-2 border-black flex justify-between">
+                    <span>TOTAL GANADO &nbsp;&nbsp; Bs.</span>
+                    <span class="font-mono">{{ number_format($detalle->total_ganado, 2, '.', ',') }}</span>
+                </div>
+                <div class="px-2.5 py-1.5 flex justify-between">
+                    <span>TOTAL DESC.</span>
+                    <span class="font-mono">{{ number_format($detalle->aporte_gestora + $detalle->otros_descuentos, 2, '.', ',') }}</span>
+                </div>
+            </div>
+
+            <!-- Sección 4: Fila Líquido Pagable -->
+            <div class="grid grid-cols-2 font-extrabold text-sm">
+                <div class="px-2.5 py-1.5 border-r-2 border-black">
+                    LIQUIDO PAGABLE &nbsp;&nbsp; Bs.
+                </div>
+                <div class="px-2.5 py-1.5 text-right font-mono">
+                    {{ number_format($detalle->liquido_pagable, 2, '.', ',') }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Firmas y Fecha al pie -->
+        <div class="grid grid-cols-2 gap-16 pt-16 px-8 text-center text-xs">
             <div>
-                <h1 class="text-xl font-extrabold uppercase tracking-wider text-slate-900">RRHH THEGAME S.R.L.</h1>
-                <p class="text-xs text-slate-600">Santa Cruz de la Sierra - Bolivia</p>
-                <p class="text-xs text-slate-600">Sucursal: {{ $detalle->empleado->sucursal->nombre }}</p>
+                <div class="border-t border-black pt-1 font-semibold">Recibí Conforme</div>
             </div>
-            <div class="text-right">
-                <span class="inline-block px-3 py-1 bg-slate-900 text-white text-xs font-bold uppercase tracking-widest">
-                    Papeleta de Pago
-                </span>
-                <p class="text-sm font-bold mt-1 uppercase">{{ $detalle->planilla->nombre_mes }} {{ $detalle->planilla->anio }}</p>
-                <p class="text-[11px] text-slate-500">Expresado en Bolivianos (Bs)</p>
+            <div>
+                <div class="border-t border-black pt-1 font-semibold">The Game S.R.L.</div>
+                <div class="text-[11px] text-slate-600">Dpto. de Recursos Humanos</div>
             </div>
         </div>
 
-        <!-- Datos del Empleado -->
-        <div class="grid grid-cols-2 gap-4 py-4 border-b border-slate-300 text-xs">
-            <div class="space-y-1">
-                <p><span class="font-bold text-slate-600">Código:</span> {{ $detalle->empleado->codigo }}</p>
-                <p><span class="font-bold text-slate-600">Empleado:</span> {{ $detalle->empleado->nombre_completo }}</p>
-                <p><span class="font-bold text-slate-600">C.I.:</span> {{ $detalle->empleado->ci }} {{ $detalle->empleado->expedido }}</p>
-                <p><span class="font-bold text-slate-600">Cargo:</span> {{ $detalle->empleado->cargo->nombre }}</p>
-            </div>
-            <div class="space-y-1">
-                <p><span class="font-bold text-slate-600">Fecha Ingreso:</span> {{ $detalle->empleado->fecha_ingreso->format('d/m/Y') }}</p>
-                <p><span class="font-bold text-slate-600">Días Trabajados:</span> {{ $detalle->dias_trabajados }} días</p>
-                <p><span class="font-bold text-slate-600">NUA / CUA Gestora:</span> {{ $detalle->empleado->nua_cua ?? 'N/A' }}</p>
-                <p><span class="font-bold text-slate-600">Matrícula CNS:</span> {{ $detalle->empleado->matricula_cns ?? 'N/A' }}</p>
-            </div>
-        </div>
-
-        <!-- Ingresos vs Descuentos -->
-        <div class="grid grid-cols-2 gap-6 py-4 text-xs">
-            <!-- Columna Ingresos -->
-            <div class="border border-slate-300 rounded p-4">
-                <h3 class="font-bold uppercase text-slate-700 border-b border-slate-300 pb-1.5 mb-2">Ingresos / Haberes</h3>
-                <div class="space-y-1.5">
-                    <div class="flex justify-between">
-                        <span>Haber Básico ({{ $detalle->dias_trabajados }} días)</span>
-                        <span class="font-mono">{{ number_format($detalle->haber_basico, 2) }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Bono de Antigüedad</span>
-                        <span class="font-mono">{{ number_format($detalle->bono_antiguedad, 2) }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Otros Bonos / Comisiones</span>
-                        <span class="font-mono">{{ number_format($detalle->otros_bonos, 2) }}</span>
-                    </div>
-                </div>
-                <div class="flex justify-between font-bold border-t border-slate-400 pt-2 mt-4">
-                    <span>TOTAL GANADO</span>
-                    <span class="font-mono">Bs {{ number_format($detalle->total_ganado, 2) }}</span>
-                </div>
-            </div>
-
-            <!-- Columna Descuentos -->
-            <div class="border border-slate-300 rounded p-4">
-                <h3 class="font-bold uppercase text-slate-700 border-b border-slate-300 pb-1.5 mb-2">Descuentos de Ley</h3>
-                <div class="space-y-1.5">
-                    <div class="flex justify-between">
-                        <span>Aporte Gestora Pública (12.71%)</span>
-                        <span class="font-mono">{{ number_format($detalle->aporte_gestora, 2) }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Otros Descuentos / Anticipos</span>
-                        <span class="font-mono">{{ number_format($detalle->otros_descuentos, 2) }}</span>
-                    </div>
-                </div>
-                <div class="flex justify-between font-bold border-t border-slate-400 pt-2 mt-9">
-                    <span>TOTAL DESCUENTOS</span>
-                    <span class="font-mono">Bs {{ number_format($detalle->aporte_gestora + $detalle->otros_descuentos, 2) }}</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Líquido Pagable -->
-        <div class="bg-slate-100 border border-slate-400 rounded p-4 flex justify-between items-center mt-2">
-            <span class="text-sm font-extrabold uppercase text-slate-800">Líquido Pagable a Recibir:</span>
-            <span class="text-lg font-extrabold font-mono text-slate-900">Bs {{ number_format($detalle->liquido_pagable, 2) }}</span>
-        </div>
-
-        <!-- Firmas -->
-        <div class="grid grid-cols-2 gap-12 pt-16 pb-4 text-center text-xs">
-            <div class="border-t border-slate-500 pt-2">
-                <p class="font-bold">RECURSOS HUMANOS</p>
-                <p class="text-slate-500">Firma y Sello Autorizado</p>
-            </div>
-            <div class="border-t border-slate-500 pt-2">
-                <p class="font-bold">{{ $detalle->empleado->nombre_completo }}</p>
-                <p class="text-slate-500">CI: {{ $detalle->empleado->ci }} {{ $detalle->empleado->expedido }} · Recibí Conforme</p>
-            </div>
+        <div class="text-center text-xs font-semibold mt-8">
+            @php
+                $ultimoDiaMes = \Carbon\Carbon::create($detalle->planilla->anio, $detalle->planilla->mes, 1)->endOfMonth();
+            @endphp
+            Santa Cruz, {{ $ultimoDiaMes->day }} de {{ $detalle->planilla->nombre_mes }} {{ $detalle->planilla->anio }}
         </div>
     </div>
 </body>

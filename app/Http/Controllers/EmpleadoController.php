@@ -164,4 +164,22 @@ class EmpleadoController extends Controller
         return redirect()->route('empleados.index')
             ->with('success', 'Empleado eliminado correctamente.');
     }
+
+    /**
+     * Genera Contrato Individual de Trabajo imprimible con membrete THE GAME S.R.L.
+     */
+    public function contrato(Empleado $empleado)
+    {
+        $empleado->load(['sucursal', 'cargo.departamento']);
+        return view('admin.empleados.contrato', compact('empleado'));
+    }
+
+    /**
+     * Genera Certificado de Trabajo oficial imprimible con membrete THE GAME S.R.L.
+     */
+    public function certificado(Empleado $empleado)
+    {
+        $empleado->load(['sucursal', 'cargo.departamento']);
+        return view('admin.empleados.certificado', compact('empleado'));
+    }
 }

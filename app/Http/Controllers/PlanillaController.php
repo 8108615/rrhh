@@ -209,4 +209,72 @@ class PlanillaController extends Controller
 
         return round((3 * $smn) * $porcentaje, 2);
     }
+
+    /**
+     * Exportar Planilla de Sueldos a CSV (UTF-8 BOM para Excel y Abono Bancario Bolivia).
+     */
+    public function exportarCsv(Planilla $planilla)
+    {
+        $planilla->load(['detalles.empleado.cargo', 'detalles.empleado.sucursal']);
+
+        $fileName = "Planilla_Sueldos_{$planilla->nombre_mes}_{$planilla->anio}.csv";
+
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+        ];
+
+        $callback = function () use ($planilla) {
+            $file = fopen('php://output', 'w');
+            // BOM UTF-8 para reconocimiento automático de acentos en Excel
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            fputcsv($file, [
+                'Código',
+                'Empleado',
+                'CI',
+                'Expedido',
+                'Sucursal',
+                'Cargo',
+                'NUA / CUA Gestora',
+                'Banco',
+                'Nro. Cuenta',
+                'Días Trab.',
+                'Haber Básico (Bs)',
+                'Bono Antigüedad (Bs)',
+                'Otros Bonos (Bs)',
+                'Total Ganado (Bs)',
+                'Aporte Gestora 12.71% (Bs)',
+                'Otros Descuentos (Bs)',
+                'Líquido Pagable (Bs)',
+            ], ';');
+
+            foreach ($planilla->detalles as $det) {
+                $emp = $det->empleado;
+                fputcsv($file, [
+                    $emp->codigo,
+                    $emp->nombre_completo,
+                    $emp->ci,
+                    $emp->expedido,
+                    $emp->sucursal->nombre,
+                    $emp->cargo->nombre,
+                    $emp->nua_cua ?? '',
+                    $emp->banco ?? 'Pago en Efectivo / Cheque',
+                    $emp->numero_cuenta ?? '',
+                    $det->dias_trabajados,
+                    number_format((float) $det->haber_basico, 2, '.', ''),
+                    number_format((float) $det->bono_antiguedad, 2, '.', ''),
+                    number_format((float) $det->otros_bonos, 2, '.', ''),
+                    number_format((float) $det->total_ganado, 2, '.', ''),
+                    number_format((float) $det->aporte_gestora, 2, '.', ''),
+                    number_format((float) $det->otros_descuentos, 2, '.', ''),
+                    number_format((float) $det->liquido_pagable, 2, '.', ''),
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

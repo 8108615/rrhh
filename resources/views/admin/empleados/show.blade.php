@@ -22,12 +22,23 @@
                 </div>
             </div>
 
-            <div class="flex gap-2">
-                <a href="{{ route('empleados.index') }}" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm rounded-lg">
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('empleados.contrato', $empleado) }}" target="_blank"
+                   class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shadow">
+                    <i class="fa-solid fa-file-signature mr-1"></i> Contrato PDF
+                </a>
+
+                <a href="{{ route('empleados.certificado', $empleado) }}" target="_blank"
+                   class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg shadow">
+                    <i class="fa-solid fa-award mr-1"></i> Certificado Trabajo
+                </a>
+
+                <a href="{{ route('empleados.index') }}" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-lg">
                     Volver
                 </a>
+
                 @can('empleados.editar')
-                    <a href="{{ route('empleados.edit', $empleado) }}" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold rounded-lg">
+                    <a href="{{ route('empleados.edit', $empleado) }}" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg">
                         <i class="fa-solid fa-pen-to-square mr-1"></i> Editar
                     </a>
                 @endcan

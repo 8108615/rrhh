@@ -143,11 +143,32 @@
             @endcanany
 
             @canany(['planillas.ver', 'boletas.ver_propias'])
-                <a href="{{ route('planillas.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ request()->routeIs('planillas.*') ? 'bg-purple-600/20 text-purple-300 border border-purple-500/30' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white' }}">
-                    <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-purple-400"></i>
-                    <span class="font-medium">Planillas y Boletas</span>
-                </a>
+                <div x-data="{ open: {{ request()->routeIs('planillas.*') || request()->routeIs('aguinaldos.*') || request()->routeIs('finiquitos.*') ? 'true' : 'false' }} }">
+                    <button @click="open = !open" type="button"
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/70 hover:text-white transition-colors">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-purple-400"></i>
+                            <span class="font-medium">Nómina y Beneficios</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                    </button>
+                    <div x-show="open" x-collapse class="mt-1 pl-9 pr-2 space-y-1">
+                        <a href="{{ route('planillas.index') }}"
+                           class="block px-3 py-2 rounded-md text-xs font-medium transition-colors {{ request()->routeIs('planillas.*') ? 'text-purple-400 bg-purple-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800/40' }}">
+                            <i class="fa-solid fa-money-check-dollar mr-2"></i> Planillas Mensuales
+                        </a>
+                        @can('planillas.ver')
+                            <a href="{{ route('aguinaldos.index') }}"
+                               class="block px-3 py-2 rounded-md text-xs font-medium transition-colors {{ request()->routeIs('aguinaldos.*') ? 'text-purple-400 bg-purple-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800/40' }}">
+                                <i class="fa-solid fa-gift mr-2"></i> Aguinaldo Navidad
+                            </a>
+                            <a href="{{ route('finiquitos.index') }}"
+                               class="block px-3 py-2 rounded-md text-xs font-medium transition-colors {{ request()->routeIs('finiquitos.*') ? 'text-purple-400 bg-purple-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800/40' }}">
+                                <i class="fa-solid fa-file-signature mr-2"></i> Finiquitos
+                            </a>
+                        @endcan
+                    </div>
+                </div>
             @endcanany
         </nav>
     </div>
